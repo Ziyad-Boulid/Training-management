@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="h4 mb-3">Gestion des inscriptions</h1>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>Employe</th><th>Formation</th><th>Statut</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                    <tr>
+                        <td>{{ enrollment.employee.user.get_full_name }}</td>
+                        <td>{{ enrollment.training.title }}</td>
+                        <td>{{ enrollment.get_status_display }}</td>
+                        <td>
+                            <form method="post" class="d-flex gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="enrollment_id" value="{{ enrollment.id }}">
+                                <select class="form-select form-select-sm" name="status">
+                                    {% for value, label in status_choices %}
+                                        <option value="{{ value }}" {% if enrollment.status == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-sm btn-primary" type="submit">Mettre a jour</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Aucune inscription enregistree.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

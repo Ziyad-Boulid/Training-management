@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="h3">{{ training.title }}</h1>
+        <p class="text-muted mb-1">{{ training.start_date }} - {{ training.end_date }}</p>
+        <p class="mb-0">Statut : <strong>{{ training.get_status_display }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.is_superuser or user.role == 'ADMIN' %}
+            <a href="{% url 'training_edit' training.pk %}" class="btn btn-outline-primary">Modifier</a>
+            <a href="{% url 'mark_attendance' training.pk %}" class="btn btn-outline-success">Presences</a>
+        {% elif user.role == 'TRAINER' and user.trainer_profile == training.trainer %}
+            <a href="{% url 'mark_attendance' training.pk %}" class="btn btn-outline-success">Presences</a>
+        {% endif %}
+        {% if not user.is_superuser and user.role == 'EMPLOYEE' and not already_enrolled %}
+            <a href="{% url 'enroll_training' training.pk %}" class="btn btn-primary">S'inscrire</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h5>Description</h5>
+                <p>{{ training.description }}</p>
+                <h6>Objectifs</h6>
+                <p>{{ training.objectives|default:"Non renseignes." }}</p>
+                <p><strong>Formateur :</strong> {{ training.trainer.user.get_full_name|default:"Non affecte" }}</p>
+                <p><strong>Capacite :</strong> {{ training.max_participants }}</p>
+                {% if training.support_file %}
+                    <p class="mb-0"><a href="{{ training.support_file.url }}">Telecharger le support</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Participants inscrits</div>
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead><tr><th>Employe</th><th>Statut</th><th>Evaluation</th><th></th></tr></thead>
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                            <tr>
+                                <td>{{ enrollment.employee.user.get_full_name }}</td>
+                                <td>{{ enrollment.get_status_display }}</td>
+                                <td>
+                                    {% if enrollment.evaluation %}
+                                        {{ enrollment.evaluation.score }}/20
+                                    {% else %}
+                                        Non evalue
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if user.is_superuser or user.role == 'ADMIN' or user.role == 'TRAINER' %}
+                                        <a href="{% url 'add_evaluation' enrollment.pk %}" class="btn btn-sm btn-outline-secondary">Evaluer</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4">Aucun participant pour cette formation.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

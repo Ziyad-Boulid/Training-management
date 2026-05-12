@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="h4 mb-3">Mes formations</h1>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>Formation</th><th>Participant</th><th>Statut</th><th>Formateur</th></tr></thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                    <tr>
+                        <td>{{ enrollment.training.title }}</td>
+                        <td>{{ enrollment.employee.user.get_full_name }}</td>
+                        <td>{{ enrollment.get_status_display }}</td>
+                        <td>{{ enrollment.training.trainer.user.get_full_name|default:"Non affecte" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Aucune inscription trouvee.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

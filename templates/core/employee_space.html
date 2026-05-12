@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Espace employe{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3">Espace employe</h1>
+        <p class="text-muted mb-0">Consultez vos inscriptions et les formations disponibles.</p>
+    </div>
+    <a href="{% url 'training_list' %}" class="btn btn-primary">Voir toutes les formations</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card"><div class="card-body"><h6>Mes inscriptions</h6><h3>{{ enrollments|length }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><h6>En attente</h6><h3>{{ pending_count }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><h6>Attestations valides</h6><h3>{{ validated_count }}</h3></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Mes formations</div>
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead><tr><th>Formation</th><th>Statut</th><th>Formateur</th></tr></thead>
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                            <tr>
+                                <td>{{ enrollment.training.title }}</td>
+                                <td>{{ enrollment.get_status_display }}</td>
+                                <td>{{ enrollment.training.trainer.user.get_full_name|default:"Non affecte" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3">Aucune inscription pour le moment.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Formations disponibles</div>
+            <div class="card-body">
+                {% for training in available_trainings %}
+                    <div class="border rounded p-3 mb-3">
+                        <h6 class="mb-1">{{ training.title }}</h6>
+                        <p class="text-muted mb-2">{{ training.start_date }} - {{ training.end_date }}</p>
+                        <a href="{% url 'training_detail' training.pk %}" class="btn btn-sm btn-outline-primary">Details</a>
+                    </div>
+                {% empty %}
+                    <p class="mb-0">Aucune nouvelle formation disponible.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

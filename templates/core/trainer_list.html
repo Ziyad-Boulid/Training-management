@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4">Gestion des formateurs</h1>
+    <a href="{% url 'trainer_add' %}" class="btn btn-primary">Ajouter</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead><tr><th>Nom</th><th>Specialite</th><th>Email</th><th></th></tr></thead>
+            <tbody>
+                {% for trainer in trainers %}
+                    <tr>
+                        <td>{{ trainer.user.get_full_name }}</td>
+                        <td>{{ trainer.specialty }}</td>
+                        <td>{{ trainer.user.email }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'trainer_edit' trainer.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            <a href="{% url 'trainer_delete' trainer.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Aucun formateur enregistre.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

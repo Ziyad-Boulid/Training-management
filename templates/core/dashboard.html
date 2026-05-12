@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3">Tableau de bord</h1>
+        <p class="text-muted mb-0">Vue simple des formations internes.</p>
+    </div>
+    {% if user.is_superuser or user.role == 'ADMIN' %}
+        <a href="{% url 'training_add' %}" class="btn btn-primary">Nouvelle formation</a>
+    {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Employes</h6><h3>{{ employee_count }}</h3></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Formateurs</h6><h3>{{ trainer_count }}</h3></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Formations</h6><h3>{{ training_count }}</h3></div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Inscriptions en attente</h6><h3>{{ pending_enrollments }}</h3></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Formations recentes</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead><tr><th>Titre</th><th>Formateur</th><th>Statut</th><th></th></tr></thead>
+                        <tbody>
+                            {% for training in recent_trainings %}
+                                <tr>
+                                    <td>{{ training.title }}</td>
+                                    <td>{{ training.trainer.user.get_full_name|default:"Non affecte" }}</td>
+                                    <td>{{ training.get_status_display }}</td>
+                                    <td><a href="{% url 'training_detail' training.pk %}" class="btn btn-sm btn-outline-primary">Voir</a></td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4">Aucune formation pour le moment.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header">Statistiques rapides</div>
+            <div class="card-body">
+                {% for stat in stats_by_status %}
+                    <p class="mb-2">{{ stat.status }} : <strong>{{ stat.total }}</strong></p>
+                {% empty %}
+                    <p class="mb-0">Aucune donnee statistique.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if my_enrollments %}
+            <div class="card">
+                <div class="card-header">Mes inscriptions</div>
+                <div class="card-body">
+                    {% for item in my_enrollments %}
+                        <p class="mb-2">{{ item.training.title }} - <span class="text-muted">{{ item.get_status_display }}</span></p>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if my_sessions %}
+            <div class="card">
+                <div class="card-header">Mes animations</div>
+                <div class="card-body">
+                    {% for item in my_sessions %}
+                        <p class="mb-2">{{ item.title }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

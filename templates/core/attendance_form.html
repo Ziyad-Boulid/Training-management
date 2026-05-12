@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h1 class="h4">Presences - {{ training.title }}</h1>
+        <p class="text-muted">Session du {{ session_date }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Employe</th><th>Present</th></tr></thead>
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                            <tr>
+                                <td>{{ enrollment.employee.user.get_full_name }}</td>
+                                <td>
+                                    <input type="checkbox" name="present_{{ enrollment.id }}" {% if enrollment.id in present_ids %}checked{% endif %}>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2">Aucun inscrit.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn btn-primary" type="submit">Enregistrer les presences</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
