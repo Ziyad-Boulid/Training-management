@@ -3,18 +3,21 @@
 {% block title %}Espace formateur{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<section class="hero-panel mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
     <div>
-        <h1 class="h3">Espace formateur</h1>
+        <div class="eyebrow">Espace formateur</div>
+        <h1 class="h2 mb-2">Pilotez vos sessions</h1>
         <p class="text-muted mb-0">Suivez vos sessions, vos participants et les actions a faire.</p>
     </div>
     <a href="{% url 'training_list' %}" class="btn btn-primary">Mes formations</a>
 </div>
+</section>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="card"><div class="card-body"><h6>Formations animees</h6><h3>{{ training_count }}</h3></div></div></div>
-    <div class="col-md-4"><div class="card"><div class="card-body"><h6>Participants</h6><h3>{{ participant_count }}</h3></div></div></div>
-    <div class="col-md-4"><div class="card"><div class="card-body"><h6>Formations terminees</h6><h3>{{ completed_count }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><h6>Formations animees</h6><h3>{{ training_count }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><h6>Participants</h6><h3>{{ participant_count }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><h6>Formations terminees</h6><h3>{{ completed_count }}</h3></div></div></div>
 </div>
 
 <div class="row g-4">

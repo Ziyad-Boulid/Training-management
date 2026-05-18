@@ -20,7 +20,14 @@ from .forms import (
     TrainerForm,
     TrainingForm,
 )
-from .models import Attendance, Certificate, Employee, Enrollment, Trainer, Training, User
+from .models import Attendance, Certificate, Employee, Enrollment, Notification, Trainer, Training, User
+
+
+def ensure_certificate_for_enrollment(enrollment):
+    return Certificate.objects.get_or_create(
+        enrollment=enrollment,
+        defaults={"reference": f"ATTEST-{enrollment.id:04d}-{timezone.now().year}"},
+    )
 
 
 def check_role(user, *roles):
@@ -78,6 +85,7 @@ class EmployeeSpaceView(RoleRequiredMixin, TemplateView):
         )[:6]
         context["validated_count"] = enrollments.filter(status=Enrollment.Status.VALIDATED).count()
         context["pending_count"] = enrollments.filter(status=Enrollment.Status.PENDING).count()
+        context["notifications"] = Notification.objects.filter(user=self.request.user)[:6]
         return context
 
 
@@ -308,11 +316,14 @@ def enroll_training(request, pk):
 def my_trainings(request):
     if hasattr(request.user, "employee_profile"):
         enrollments = request.user.employee_profile.enrollments.select_related("training", "training__trainer__user")
+        notifications = Notification.objects.filter(user=request.user)[:8]
     elif hasattr(request.user, "trainer_profile"):
         enrollments = Enrollment.objects.filter(training__trainer=request.user.trainer_profile).select_related("employee__user", "training")
+        notifications = []
     else:
         enrollments = Enrollment.objects.select_related("employee__user", "training")
-    return render(request, "core/my_trainings.html", {"enrollments": enrollments})
+        notifications = []
+    return render(request, "core/my_trainings.html", {"enrollments": enrollments, "notifications": notifications})
 
 
 @login_required
@@ -322,12 +333,36 @@ def manage_enrollments(request):
     enrollments = Enrollment.objects.select_related("employee__user", "training")
     if request.method == "POST":
         enrollment = get_object_or_404(Enrollment, pk=request.POST.get("enrollment_id"))
+        previous_status = enrollment.status
         form = EnrollmentStatusForm(request.POST, instance=enrollment)
         if form.is_valid():
-            form.save()
+            updated_enrollment = form.save()
+            if previous_status != Enrollment.Status.APPROVED and updated_enrollment.status == Enrollment.Status.APPROVED:
+                Notification.objects.create(
+                    user=updated_enrollment.employee.user,
+                    enrollment=updated_enrollment,
+                    title="Inscription acceptee",
+                    message=(
+                        f"Votre inscription a la formation '{updated_enrollment.training.title}' "
+                        "a ete acceptee par l'administration."
+                    ),
+                )
+            if previous_status != Enrollment.Status.VALIDATED and updated_enrollment.status == Enrollment.Status.VALIDATED:
+                ensure_certificate_for_enrollment(updated_enrollment)
             messages.success(request, "Statut de l'inscription mis a jour.")
             return redirect("manage_enrollments")
     return render(request, "core/enrollment_list.html", {"enrollments": enrollments, "status_choices": Enrollment.Status.choices})
+
+
+@login_required
+def mark_notification_read(request, notification_id):
+    if request.method != "POST":
+        raise PermissionDenied
+    notification = get_object_or_404(Notification, pk=notification_id, user=request.user)
+    notification.is_read = True
+    notification.save(update_fields=["is_read"])
+    messages.success(request, "Notification marquee comme lue.")
+    return redirect(request.POST.get("next") or "employee_space")
 
 
 @login_required
@@ -340,11 +375,26 @@ def mark_attendance(request, training_id):
     if request.method == "POST":
         for enrollment in enrollments:
             present = request.POST.get(f"present_{enrollment.id}") == "on"
+            previous_attendance = Attendance.objects.filter(
+                enrollment=enrollment,
+                session_date=session_date,
+            ).first()
             Attendance.objects.update_or_create(
                 enrollment=enrollment,
                 session_date=session_date,
-                defaults={"present": present},
+                defaults={"present": present, "marked_by": training.trainer},
             )
+            was_absent_before = previous_attendance is not None and not previous_attendance.present
+            if not present and not was_absent_before:
+                Notification.objects.create(
+                    user=enrollment.employee.user,
+                    enrollment=enrollment,
+                    title="Absence enregistree",
+                    message=(
+                        f"Vous avez ete marque absent pour la formation '{training.title}' "
+                        f"le {session_date:%d/%m/%Y}."
+                    ),
+                )
         messages.success(request, "Presences enregistrees.")
         return redirect("training_detail", pk=training.id)
     present_ids = set(
@@ -375,6 +425,7 @@ def add_evaluation(request, enrollment_id):
             if evaluation.score >= 10 and enrollment.status == Enrollment.Status.COMPLETED:
                 enrollment.status = Enrollment.Status.VALIDATED
                 enrollment.save(update_fields=["status"])
+                ensure_certificate_for_enrollment(enrollment)
             messages.success(request, "Evaluation enregistree.")
             return redirect("training_detail", pk=enrollment.training_id)
     else:
@@ -398,10 +449,7 @@ def download_certificate(request, enrollment_id):
         employee=getattr(request.user, "employee_profile", None),
         status=Enrollment.Status.VALIDATED,
     )
-    certificate, _ = Certificate.objects.get_or_create(
-        enrollment=enrollment,
-        defaults={"reference": f"ATTEST-{enrollment.id:04d}-{timezone.now().year}"},
-    )
+    certificate, _ = ensure_certificate_for_enrollment(enrollment)
 
     buffer = BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=A4)

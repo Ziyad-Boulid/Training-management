@@ -22,6 +22,7 @@ from .views import (
     download_certificate,
     enroll_training,
     manage_enrollments,
+    mark_notification_read,
     mark_attendance,
     my_trainings,
     training_detail,
@@ -50,6 +51,7 @@ urlpatterns = [
     path("my-trainings/", my_trainings, name="my_trainings"),
     path("enrollments/", manage_enrollments, name="manage_enrollments"),
     path("enrollments/<int:enrollment_id>/evaluate/", add_evaluation, name="add_evaluation"),
+    path("notifications/<int:notification_id>/read/", mark_notification_read, name="mark_notification_read"),
     path("certificates/", certificate_list, name="certificate_list"),
     path("certificates/<int:enrollment_id>/download/", download_certificate, name="download_certificate"),
 ]

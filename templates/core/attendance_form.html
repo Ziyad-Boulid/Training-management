@@ -5,6 +5,7 @@
     <div class="card-body">
         <h1 class="h4">Presences - {{ training.title }}</h1>
         <p class="text-muted">Session du {{ session_date }}</p>
+        <p class="text-muted">Les absences enregistrees seront attribuees au formateur : {{ training.trainer.user.get_full_name|default:"Non affecte" }}</p>
         <form method="post">
             {% csrf_token %}
             <div class="table-responsive">

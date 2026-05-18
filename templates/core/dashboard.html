@@ -3,21 +3,24 @@
 {% block title %}Tableau de bord{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<section class="hero-panel mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
     <div>
-        <h1 class="h3">Tableau de bord</h1>
-        <p class="text-muted mb-0">Vue simple des formations internes.</p>
+        <div class="eyebrow">Administration</div>
+        <h1 class="h2 mb-2">Tableau de bord</h1>
+        <p class="text-muted mb-0">Vue elegante des formations internes avec un style or et noir.</p>
     </div>
     {% if user.is_superuser or user.role == 'ADMIN' %}
         <a href="{% url 'training_add' %}" class="btn btn-primary">Nouvelle formation</a>
     {% endif %}
 </div>
+</section>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Employes</h6><h3>{{ employee_count }}</h3></div></div></div>
-    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Formateurs</h6><h3>{{ trainer_count }}</h3></div></div></div>
-    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Formations</h6><h3>{{ training_count }}</h3></div></div></div>
-    <div class="col-md-3"><div class="card"><div class="card-body"><h6>Inscriptions en attente</h6><h3>{{ pending_enrollments }}</h3></div></div></div>
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><h6>Employes</h6><h3>{{ employee_count }}</h3></div></div></div>
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><h6>Formateurs</h6><h3>{{ trainer_count }}</h3></div></div></div>
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><h6>Formations</h6><h3>{{ training_count }}</h3></div></div></div>
+    <div class="col-md-3"><div class="card stat-card"><div class="card-body"><h6>Inscriptions en attente</h6><h3>{{ pending_enrollments }}</h3></div></div></div>
 </div>
 
 <div class="row g-4">

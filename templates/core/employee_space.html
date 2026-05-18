@@ -3,32 +3,64 @@
 {% block title %}Espace employe{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h1 class="h3">Espace employe</h1>
-        <p class="text-muted mb-0">Consultez vos inscriptions et les formations disponibles.</p>
+<section class="hero-panel mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <div class="eyebrow">Espace employe</div>
+            <h1 class="h2 mb-2">Vos formations, validations et notifications</h1>
+            <p class="text-muted mb-0">Consultez vos inscriptions et les formations disponibles.</p>
+        </div>
+        <a href="{% url 'training_list' %}" class="btn btn-primary">Voir toutes les formations</a>
     </div>
-    <a href="{% url 'training_list' %}" class="btn btn-primary">Voir toutes les formations</a>
-</div>
+</section>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="card"><div class="card-body"><h6>Mes inscriptions</h6><h3>{{ enrollments|length }}</h3></div></div></div>
-    <div class="col-md-4"><div class="card"><div class="card-body"><h6>En attente</h6><h3>{{ pending_count }}</h3></div></div></div>
-    <div class="col-md-4"><div class="card"><div class="card-body"><h6>Attestations valides</h6><h3>{{ validated_count }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><h6>Mes inscriptions</h6><h3>{{ enrollments|length }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><h6>En attente</h6><h3>{{ pending_count }}</h3></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><h6>Attestations valides</h6><h3>{{ validated_count }}</h3></div></div></div>
 </div>
 
 <div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">Notifications recentes</div>
+            <div class="card-body">
+                {% for notification in notifications %}
+                    <div class="notification-card {% if not notification.is_read %}notification-unread{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <h6 class="mb-1">{{ notification.title }}</h6>
+                                <p class="mb-1">{{ notification.message }}</p>
+                                <small class="text-muted">{{ notification.created_at|date:"d/m/Y H:i" }}</small>
+                            </div>
+                            {% if not notification.is_read %}
+                                <form method="post" action="{% url 'mark_notification_read' notification.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{% url 'employee_space' %}">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Lu</button>
+                                </form>
+                            {% else %}
+                                <span class="badge text-bg-light">Deja lu</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="mb-0 text-muted">Aucune notification pour le moment.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
     <div class="col-lg-7">
         <div class="card">
             <div class="card-header">Mes formations</div>
             <div class="table-responsive">
-                <table class="table table-striped mb-0">
+                <table class="table table-striped mb-0 align-middle">
                     <thead><tr><th>Formation</th><th>Statut</th><th>Formateur</th></tr></thead>
                     <tbody>
                         {% for enrollment in enrollments %}
                             <tr>
                                 <td>{{ enrollment.training.title }}</td>
-                                <td>{{ enrollment.get_status_display }}</td>
+                                <td><span class="status-pill">{{ enrollment.get_status_display }}</span></td>
                                 <td>{{ enrollment.training.trainer.user.get_full_name|default:"Non affecte" }}</td>
                             </tr>
                         {% empty %}
@@ -39,20 +71,23 @@
             </div>
         </div>
     </div>
-    <div class="col-lg-5">
-        <div class="card">
-            <div class="card-header">Formations disponibles</div>
-            <div class="card-body">
-                {% for training in available_trainings %}
-                    <div class="border rounded p-3 mb-3">
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">Formations disponibles</div>
+    <div class="card-body">
+        <div class="row g-3">
+            {% for training in available_trainings %}
+                <div class="col-md-6">
+                    <div class="mini-panel h-100">
                         <h6 class="mb-1">{{ training.title }}</h6>
                         <p class="text-muted mb-2">{{ training.start_date }} - {{ training.end_date }}</p>
                         <a href="{% url 'training_detail' training.pk %}" class="btn btn-sm btn-outline-primary">Details</a>
                     </div>
-                {% empty %}
-                    <p class="mb-0">Aucune nouvelle formation disponible.</p>
-                {% endfor %}
-            </div>
+                </div>
+            {% empty %}
+                <p class="mb-0">Aucune nouvelle formation disponible.</p>
+            {% endfor %}
         </div>
     </div>
 </div>
